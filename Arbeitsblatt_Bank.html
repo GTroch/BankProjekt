@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arbeitsblatt 2: Die Klasse Bank.java selbst programmieren</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 13pt;
+      line-height: 1.65;
+      color: #1a1a2e;
+      background: #f5f7fa;
+    }
+    .page {
+      max-width: 880px;
+      margin: 30px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      padding: 48px 56px 56px;
+    }
+
+    /* ── Kopfzeile ── */
+    header {
+      border-bottom: 3px solid #2e7d32;
+      padding-bottom: 18px;
+      margin-bottom: 30px;
+    }
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10pt;
+      color: #555;
+      margin-bottom: 6px;
+    }
+    header h1 { font-size: 21pt; color: #2e7d32; font-weight: 700; }
+    header .subtitle { font-size: 12pt; color: #388e3c; margin-top: 5px; font-style: italic; }
+
+    /* ── Vorwissen-Banner ── */
+    .vorwissen {
+      background: #e8f5e9;
+      border-left: 5px solid #2e7d32;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    .vorwissen h2 { color: #2e7d32; font-size: 11pt; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+
+    /* ── Lernziele ── */
+    .lernziele {
+      background: #e3f2fd;
+      border-left: 5px solid #1565c0;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+    }
+    .lernziele h2 { color: #1565c0; font-size: 11pt; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+    .lernziele ul { margin-left: 20px; }
+    .lernziele ul li { margin-bottom: 4px; }
+
+    /* ── Konzept-Highlight-Box (neue Konzepte) ── */
+    .neu-box {
+      background: #f3e5f5;
+      border-left: 5px solid #7b1fa2;
+      border-radius: 6px;
+      padding: 13px 18px;
+      margin: 14px 0;
+    }
+    .neu-box .neu-label {
+      font-weight: 700;
+      color: #7b1fa2;
+      font-size: 10pt;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 5px;
+    }
+
+    /* ── Schritte ── */
+    .step {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #2e7d32;
+      color: #fff;
+      padding: 11px 20px;
+    }
+    .step-number {
+      background: #fff;
+      color: #2e7d32;
+      font-weight: 800;
+      font-size: 14pt;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title { font-size: 12.5pt; font-weight: 600; }
+    .step-body { padding: 20px 24px; }
+    .step-body p { margin-bottom: 12px; }
+
+    /* ── Info-Boxen ── */
+    .info-box {
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin: 13px 0;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+    .info-box.merke   { background: #fff8e1; border-left: 4px solid #f9a825; }
+    .info-box.aufgabe { background: #e8f5e9; border-left: 4px solid #2e7d32; }
+    .info-box.bonus   { background: #fce4ec; border-left: 4px solid #c62828; }
+    .info-box.achtung { background: #fff3e0; border-left: 4px solid #e65100; }
+    .info-box .icon   { font-size: 15pt; line-height: 1.1; flex-shrink: 0; }
+    .info-box .text   { flex: 1; }
+    .info-box .text strong { display: block; margin-bottom: 3px; }
+
+    /* ── Code ── */
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 7px;
+      padding: 15px 19px;
+      font-family: "Consolas", "Fira Mono", "Courier New", monospace;
+      font-size: 10pt;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 12px 0;
+      tab-size: 4;
+    }
+    code {
+      background: #e8eaf6;
+      color: #283593;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-family: "Consolas", "Fira Mono", "Courier New", monospace;
+      font-size: 9.5pt;
+    }
+    .kw { color: #89b4fa; font-weight: bold; }
+    .ty { color: #a6e3a1; }
+    .st { color: #f38ba8; }
+    .cm { color: #6c7086; font-style: italic; }
+    .nm { color: #fab387; }
+    .hi { color: #f9e2af; font-weight: bold; }  /* highlight */
+
+    /* ── Tabelle ── */
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 11pt; }
+    thead tr { background: #2e7d32; color: #fff; }
+    thead th { padding: 9px 13px; text-align: left; font-weight: 600; }
+    tbody tr:nth-child(even) { background: #f5f7fa; }
+    tbody td { padding: 8px 13px; border-bottom: 1px solid #e0e0e0; }
+
+    /* ── Konsolenausgabe ── */
+    .output {
+      background: #263238;
+      color: #b2ff59;
+      font-family: "Consolas", monospace;
+      font-size: 9.5pt;
+      border-radius: 6px;
+      padding: 12px 17px;
+      margin: 10px 0;
+    }
+    .output::before {
+      content: "▶  Konsolenausgabe";
+      display: block;
+      color: #78909c;
+      font-size: 8.5pt;
+      margin-bottom: 7px;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    /* ── Checkliste ── */
+    .checklist { list-style: none; margin: 8px 0 8px 4px; }
+    .checklist li { margin-bottom: 7px; padding-left: 28px; position: relative; }
+    .checklist li::before { content: "☐"; position: absolute; left: 0; color: #2e7d32; font-size: 13pt; }
+
+    /* ── Fortschrittsbalken ── */
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      margin: 20px 0 28px;
+      flex-wrap: wrap;
+    }
+    .progress-step {
+      flex: 1;
+      min-width: 70px;
+      background: #e0e0e0;
+      border-radius: 20px;
+      padding: 5px 10px;
+      text-align: center;
+      font-size: 9pt;
+      color: #757575;
+    }
+    .progress-step.done { background: #c8e6c9; color: #1b5e20; }
+    .progress-step.active { background: #2e7d32; color: #fff; font-weight: 700; }
+
+    /* ── Konzept-Übersicht (Cheat Sheet) ── */
+    .cheatsheet {
+      border: 2px solid #7b1fa2;
+      border-radius: 8px;
+      margin: 30px 0;
+    }
+    .cheatsheet-header {
+      background: #7b1fa2;
+      color: #fff;
+      padding: 11px 20px;
+      font-weight: 700;
+      font-size: 12pt;
+    }
+    .cheatsheet-body { padding: 18px 22px; }
+    .cheatsheet-body table { margin: 0; }
+    .cheatsheet-body thead tr { background: #6a1b9a; }
+
+    /* ── Musterlösung ── */
+    .solution {
+      border: 2px dashed #bdbdbd;
+      border-radius: 8px;
+      margin-top: 36px;
+    }
+    .solution-header {
+      background: #37474f;
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 6px 6px 0 0;
+      font-size: 13pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .solution-body { padding: 20px 24px; }
+
+    /* ── Fußzeile ── */
+    footer {
+      border-top: 2px solid #e0e0e0;
+      margin-top: 44px;
+      padding-top: 13px;
+      font-size: 9pt;
+      color: #757575;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── Sektions-Überschrift ── */
+    h2.section-title {
+      font-size: 13.5pt;
+      color: #1b5e20;
+      border-bottom: 2px solid #a5d6a7;
+      padding-bottom: 4px;
+      margin: 32px 0 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { box-shadow: none; border-radius: 0; padding: 18px 26px; margin: 0; max-width: 100%; }
+      pre { font-size: 8.5pt; }
+      .step { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Kopfzeile -->
+  <header>
+    <div class="header-meta">
+      <span>Informatik &nbsp;|&nbsp; Klasse 9 &nbsp;|&nbsp; Arbeitsblatt 2</span>
+      <span>Name: _________________________________ &nbsp; Datum: ______________</span>
+    </div>
+    <h1>Arbeitsblatt 2: Die Klasse <code style="font-size:17pt;background:#e8f5e9;color:#2e7d32;">Bank.java</code> selbst programmieren</h1>
+    <div class="subtitle">Aufbauend auf Arbeitsblatt 1 (Konto.java) &mdash; Neue Konzepte: ArrayList, Schleifen, null, import</div>
+  </header>
+
+  <!-- Fortschrittsanzeige -->
+  <div class="progress-bar">
+    <div class="progress-step done">&#10003; Konto.java</div>
+    <div class="progress-step active">&#9658; Bank.java</div>
+    <div class="progress-step">Nächstes Projekt</div>
+  </div>
+
+  <!-- Vorwissen -->
+  <div class="vorwissen">
+    <h2>&#128218; Was du bereits kannst</h2>
+    <ul style="margin-left:18px;">
+      <li>Java-Klassen mit Attributen, Konstruktor und Methoden schreiben</li>
+      <li>Getter- und Setter-Methoden verstehen und anwenden</li>
+      <li>Die <code>if</code>-Bedingung einsetzen</li>
+      <li>Objekte mit <code>new</code> erstellen und Methoden aufrufen</li>
+    </ul>
+  </div>
+
+  <!-- Lernziele -->
+  <div class="lernziele">
+    <h2>&#127919; Lernziele dieses Arbeitsblatts</h2>
+    <ul>
+      <li>Du kannst eine Klasse schreiben, die andere Objekte (Konten) verwaltet.</li>
+      <li>Du verstehst und verwendest eine <code>ArrayList</code> als dynamische Liste.</li>
+      <li>Du kennst die <code>for-each</code>-Schleife und die Zähl-<code>for</code>-Schleife.</li>
+      <li>Du kannst eine Methode schreiben, die ein Objekt sucht und zurückgibt (oder <code>null</code>).</li>
+      <li>Du verstehst den Aufbau der <code>main</code>-Methode als Programmeinstieg.</li>
+    </ul>
+  </div>
+
+  <!-- Einleitung -->
+  <h2 class="section-title">&#128218; Einleitung</h2>
+  <p>
+    Eine Bank verwaltet <em>viele</em> Konten gleichzeitig. Das ist eine neue Herausforderung:
+    Bis jetzt hatte eine Klasse einfache Attribute wie <code>String</code> oder <code>double</code>.
+    Jetzt brauchen wir eine <strong>Liste von Konto-Objekten</strong> — dafür gibt es in Java die
+    <code>ArrayList</code>.
+  </p>
+  <p style="margin-top:10px;">
+    Außerdem lernen wir in diesem Arbeitsblatt, wie man mit <strong>Schleifen</strong> alle
+    Einträge einer Liste durchgeht, wie man nach einem bestimmten Konto <strong>sucht</strong>,
+    und was <code>null</code> bedeutet.
+  </p>
+
+  <div class="info-box achtung">
+    <div class="icon">&#128204;</div>
+    <div class="text">
+      <strong>Wichtiger Hinweis zum Konto-Code:</strong>
+      Für dieses Arbeitsblatt braucht ihr eine <em>erweiterte</em> Version der <code>Konto</code>-Klasse
+      (mit Kontonummer, Überziehungslimit, <code>ueberweisen</code>- und <code>zinsenGutschreiben</code>-Methode).
+      Euer Lehrer stellt euch diese Datei zur Verfügung &mdash; ihr müsst sie nur in dasselbe Verzeichnis legen
+      wie eure neue <code>Bank.java</code>.
+    </div>
+  </div>
+
+  <!-- Neue Konzepte Cheat Sheet -->
+  <div class="cheatsheet">
+    <div class="cheatsheet-header">&#128161; Neue Konzepte auf einen Blick</div>
+    <div class="cheatsheet-body">
+      <table>
+        <thead><tr><th>Konzept</th><th>Beispiel</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>import</code></td>
+            <td><code>import java.util.ArrayList;</code></td>
+            <td>Bindet eine externe Klasse ein, damit sie genutzt werden kann</td>
+          </tr>
+          <tr>
+            <td><code>ArrayList&lt;Typ&gt;</code></td>
+            <td><code>ArrayList&lt;Konto&gt; liste;</code></td>
+            <td>Dynamische Liste, die beliebig viele Objekte speichert</td>
+          </tr>
+          <tr>
+            <td><code>liste.add(obj)</code></td>
+            <td><code>kontenListe.add(neuesKonto);</code></td>
+            <td>Fügt ein Objekt ans Ende der Liste an</td>
+          </tr>
+          <tr>
+            <td><code>for-each</code></td>
+            <td><code>for (Konto k : kontenListe) { }</code></td>
+            <td>Geht jedes Element der Liste der Reihe nach durch</td>
+          </tr>
+          <tr>
+            <td>Zähl-<code>for</code></td>
+            <td><code>for (int i = 0; i &lt; liste.size(); i++) { }</code></td>
+            <td>Schleife mit Zähler, Zugriff via <code>liste.get(i)</code></td>
+          </tr>
+          <tr>
+            <td><code>return null</code></td>
+            <td><code>return null;</code></td>
+            <td>Gibt „kein Objekt" zurück — wenn die Suche erfolglos war</td>
+          </tr>
+          <tr>
+            <td><code>static void main</code></td>
+            <td><code>public static void main(String[] args)</code></td>
+            <td>Einstiegspunkt des Programms — hier startet Java</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SCHRITTE -->
+  <h2 class="section-title">&#128295; Schritt für Schritt</h2>
+
+  <!-- ── SCHRITT 1 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">1</div>
+      <div class="step-title">import-Anweisung und Klassenhülle</div>
+    </div>
+    <div class="step-body">
+      <p>
+        Bevor wir die Klasse schreiben, müssen wir Java mitteilen, dass wir die
+        <code>ArrayList</code> benutzen wollen. Das geschieht mit einer
+        <strong><code>import</code>-Anweisung</strong> ganz oben in der Datei — noch
+        <em>vor</em> dem Klassenrumpf.
+      </p>
+
+      <div class="neu-box">
+        <div class="neu-label">&#128260; Neues Konzept: import</div>
+        <p>
+          Java ist in viele Pakete aufgeteilt. Die <code>ArrayList</code> liegt im Paket
+          <code>java.util</code>. Mit <code>import java.util.ArrayList;</code> sagst du Java:
+          <em>„Ich möchte die ArrayList-Klasse aus dem Paket java.util benutzen."</em>
+          Ohne diesen Import würde Java die Klasse <code>ArrayList</code> nicht kennen.
+        </p>
+      </div>
+
+      <pre><span class="cm">// Ganz oben in der Datei – vor der Klasse!</span>
+<span class="kw">import</span> java.util.ArrayList;
+
+<span class="kw">public class</span> <span class="ty">Bank</span> {
+    <span class="cm">// Hier kommt dein gesamter Code rein</span>
+}</pre>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Erstelle die Datei <code>Bank.java</code> im selben Ordner wie <code>Konto.java</code>.
+          Schreibe die <code>import</code>-Anweisung und die Klassenhülle.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 2 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">2</div>
+      <div class="step-title">Attribute der Bank</div>
+    </div>
+    <div class="step-body">
+      <p>Unsere Bank hat drei Attribute:</p>
+
+      <table>
+        <thead><tr><th>Attributname</th><th>Datentyp</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td><code>bankName</code></td><td><code>String</code></td><td>Name der Bank (z.&nbsp;B. „Musterbank AG")</td></tr>
+          <tr><td><code>kontenListe</code></td><td><code>ArrayList&lt;Konto&gt;</code></td><td>Liste aller Konten der Bank</td></tr>
+          <tr><td><code>naechsteKontonummer</code></td><td><code>int</code></td><td>Zähler für die nächste Kontonummer</td></tr>
+        </tbody>
+      </table>
+
+      <div class="neu-box">
+        <div class="neu-label">&#128260; Neues Konzept: ArrayList&lt;Konto&gt;</div>
+        <p>
+          Ein normales Array hat eine feste Größe — man muss vorher festlegen, wie viele Elemente es gibt.
+          Eine <strong><code>ArrayList</code></strong> ist flexibler: Sie wächst automatisch mit, wenn man
+          neue Elemente hinzufügt. Das spitze Klammern-Paar <code>&lt;Konto&gt;</code> bedeutet:
+          Diese Liste enthält ausschließlich <code>Konto</code>-Objekte.
+        </p>
+      </div>
+
+      <pre><span class="kw">public class</span> <span class="ty">Bank</span> {
+    <span class="ty">String</span> bankName;
+    <span class="hi">ArrayList&lt;Konto&gt;</span> kontenListe;
+    <span class="ty">int</span> naechsteKontonummer;
+}</pre>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Füge alle drei Attribute in deine <code>Bank</code>-Klasse ein.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 3 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">3</div>
+      <div class="step-title">Konstruktor der Bank</div>
+    </div>
+    <div class="step-body">
+      <p>
+        Der Konstruktor erhält den Namen der Bank und initialisiert alle drei Attribute.
+        Besonders wichtig: Die <code>ArrayList</code> muss mit <code>new ArrayList&lt;Konto&gt;()</code>
+        erstellt werden — sonst ist sie <code>null</code> und wir können sie nicht benutzen.
+      </p>
+
+      <pre><span class="kw">public</span> <span class="ty">Bank</span>(<span class="ty">String</span> name) {
+    bankName              = name;
+    kontenListe           = <span class="kw">new</span> <span class="hi">ArrayList&lt;Konto&gt;</span>();  <span class="cm">// leere Liste erstellen</span>
+    naechsteKontonummer   = <span class="nm">1001</span>;                       <span class="cm">// Kontonummern starten bei 1001</span>
+}</pre>
+
+      <div class="info-box merke">
+        <div class="icon">&#128161;</div>
+        <div class="text">
+          <strong>Merke:</strong>
+          <code>new ArrayList&lt;Konto&gt;()</code> erstellt eine <em>leere</em> Liste.
+          Ohne diesen Aufruf wäre <code>kontenListe</code> <code>null</code> — und jeder Zugriff
+          auf eine <code>null</code>-Liste würde zu einem Fehler führen.
+        </div>
+      </div>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Füge den Konstruktor in deine Klasse ein. Beachte: Warum startet
+          <code>naechsteKontonummer</code> bei <code>1001</code> und nicht bei <code>0</code> oder <code>1</code>?
+          Schreibe deine Antwort hier auf:
+          <br/><br/>
+          <span style="color:#555;">&#x2192;&nbsp;______________________________________________________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 4 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">4</div>
+      <div class="step-title">Methode <code>kontoEroeffnen</code></div>
+    </div>
+    <div class="step-body">
+      <p>
+        Diese Methode erstellt ein neues <code>Konto</code>-Objekt, fügt es der Liste hinzu
+        und gibt es zurück. Sie hat einen Rückgabetyp — nämlich <code>Konto</code>!
+      </p>
+
+      <pre><span class="kw">public</span> <span class="ty">Konto</span> kontoEroeffnen(<span class="ty">String</span> inhaber, <span class="ty">double</span> startBetrag, <span class="ty">double</span> limit) {
+    <span class="cm">// 1. Neues Konto-Objekt erstellen</span>
+    <span class="ty">Konto</span> neuesKonto = <span class="kw">new</span> <span class="ty">Konto</span>(naechsteKontonummer, inhaber, startBetrag, limit);
+
+    <span class="cm">// 2. Konto zur Liste hinzufügen</span>
+    <span class="hi">kontenListe.add(neuesKonto);</span>
+
+    <span class="cm">// 3. Kontonummer für das nächste Konto erhöhen</span>
+    naechsteKontonummer++;
+
+    System.out.println(<span class="st">"Konto eröffnet für: "</span> + inhaber
+            + <span class="st">" (Nr. "</span> + neuesKonto.getKontonummer() + <span class="st">")"</span>);
+
+    <span class="kw">return</span> neuesKonto;
+}</pre>
+
+      <div class="info-box merke">
+        <div class="icon">&#128161;</div>
+        <div class="text">
+          <strong>Erklärungen:</strong>
+          <ul style="margin-left:16px; margin-top:5px;">
+            <li><code>Konto</code> vor dem Methodennamen = Rückgabetyp (nicht <code>void</code>!)</li>
+            <li><code>kontenListe.add(neuesKonto)</code> = Konto wird an das Ende der Liste angehängt</li>
+            <li><code>naechsteKontonummer++</code> = Kurzschreibweise für <code>naechsteKontonummer = naechsteKontonummer + 1</code></li>
+            <li><code>return neuesKonto</code> = das erzeugte Konto-Objekt wird zurückgegeben</li>
+          </ul>
+        </div>
+      </div>
+
+      <p><strong>Verwendung im Hauptprogramm:</strong></p>
+      <pre><span class="ty">Konto</span> anna = meineBankBank.kontoEroeffnen(<span class="st">"Anna"</span>, <span class="nm">1000.0</span>, <span class="nm">500.0</span>);
+<span class="cm">// anna ist jetzt ein Konto-Objekt mit Kontonummer 1001, Inhaber "Anna", Kontostand 1000.0, Limit 500.0</span></pre>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Füge die Methode <code>kontoEroeffnen</code> in deine Klasse ein.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 5 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">5</div>
+      <div class="step-title">Methode <code>kontoSuchen</code> &mdash; for-each &amp; null</div>
+    </div>
+    <div class="step-body">
+      <p>
+        Diese Methode durchsucht die gesamte Liste nach einem Konto mit einer bestimmten Kontonummer
+        und gibt es zurück — oder <code>null</code>, wenn kein passendes Konto gefunden wurde.
+      </p>
+
+      <pre><span class="kw">public</span> <span class="ty">Konto</span> kontoSuchen(<span class="ty">int</span> nummer) {
+    <span class="cm">// for-each-Schleife: geht jedes Konto in der Liste der Reihe nach durch</span>
+    <span class="kw">for</span> (<span class="hi">Konto k : kontenListe</span>) {
+        <span class="kw">if</span> (k.getKontonummer() == nummer) {
+            <span class="kw">return</span> k;  <span class="cm">// Konto gefunden → sofort zurückgeben</span>
+        }
+    }
+    <span class="cm">// Schleife zu Ende, kein passendes Konto gefunden</span>
+    System.out.println(<span class="st">"Kein Konto mit Nummer "</span> + nummer + <span class="st">" gefunden."</span>);
+    <span class="kw">return</span> <span class="hi">null</span>;
+}</pre>
+
+      <div class="neu-box">
+        <div class="neu-label">&#128260; Neues Konzept: for-each-Schleife</div>
+        <p>
+          Die <strong>for-each-Schleife</strong> ist ideal, wenn man <em>alle</em> Elemente einer Liste
+          der Reihe nach bearbeiten möchte:
+        </p>
+        <pre style="margin-top:8px;"><span class="kw">for</span> (<span class="ty">Konto</span> k : kontenListe) {
+    <span class="cm">// k ist nacheinander jedes Konto in der Liste</span>
+    <span class="cm">// hier kann man mit k arbeiten, z. B. k.getKontostand()</span>
+}</pre>
+        <p style="margin-top:8px;">
+          Lies sie so: <em>„Für jedes Konto k in kontenListe, führe folgendes aus: …"</em>
+        </p>
+      </div>
+
+      <div class="neu-box">
+        <div class="neu-label">&#128260; Neues Konzept: null</div>
+        <p>
+          <code>null</code> bedeutet: <em>kein Objekt vorhanden</em>. Wenn die Suche erfolglos war,
+          gibt die Methode <code>null</code> zurück. Der Aufrufer muss das prüfen:
+        </p>
+        <pre style="margin-top:8px;"><span class="ty">Konto</span> gefunden = bank.kontoSuchen(<span class="nm">9999</span>);
+<span class="kw">if</span> (gefunden != <span class="hi">null</span>) {
+    gefunden.kontostandAusgeben();  <span class="cm">// sicher, weil Konto existiert</span>
+}</pre>
+      </div>
+
+      <div class="info-box merke">
+        <div class="icon">&#128161;</div>
+        <div class="text">
+          <strong>Wie funktioniert das Suchen?</strong>
+          Die Schleife geht jedes Konto durch und vergleicht mit <code>==</code>, ob die
+          Kontonummer übereinstimmt. Sobald eine Übereinstimmung gefunden wird,
+          stoppt die Schleife durch <code>return k</code> sofort — der Rest der Liste
+          wird gar nicht mehr angeschaut.
+        </div>
+      </div>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Füge die Methode <code>kontoSuchen</code> in deine Klasse ein.
+          <br/><br/>
+          <strong>Denkaufgabe:</strong> Was passiert, wenn die <code>kontenListe</code> leer ist?
+          Durchläuft die for-each-Schleife dann irgendwas?
+          <br/>
+          <span style="color:#555;">&#x2192;&nbsp;______________________________________________________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 6 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">6</div>
+      <div class="step-title">Methode <code>alleKontenAnzeigen</code> &mdash; Zähl-for-Schleife</div>
+    </div>
+    <div class="step-body">
+      <p>
+        Diese Methode gibt alle Konten auf der Konsole aus. Sie prüft zuerst, ob die
+        Liste leer ist &mdash; und verwendet dann die Zähl-<code>for</code>-Schleife mit einem Index:
+      </p>
+
+      <pre><span class="kw">public void</span> alleKontenAnzeigen() {
+    System.out.println(<span class="st">"\n=== Kontenübersicht: "</span> + bankName + <span class="st">" ==="</span>);
+
+    <span class="kw">if</span> (<span class="hi">kontenListe.isEmpty()</span>) {
+        System.out.println(<span class="st">"Keine Konten vorhanden."</span>);
+    } <span class="kw">else</span> {
+        <span class="cm">// Zähl-for-Schleife mit Index i</span>
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; <span class="hi">kontenListe.size()</span>; i++) {
+            <span class="hi">kontenListe.get(i)</span>.kontostandAusgeben();
+        }
+    }
+
+    System.out.println(<span class="st">"==============================\n"</span>);
+}</pre>
+
+      <div class="neu-box">
+        <div class="neu-label">&#128260; Neues Konzept: Zähl-for-Schleife</div>
+        <p>Die Zähl-<code>for</code>-Schleife hat drei Teile:</p>
+        <pre style="margin-top:8px;"><span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>;  i &lt; kontenListe.size();  i++) {
+    <span class="cm">// Teil 1: Startwert    // Teil 2: Bedingung       // Teil 3: Schritt</span>
+    kontenListe.get(i).kontostandAusgeben();
+}</pre>
+        <table style="margin-top:10px; font-size:10.5pt;">
+          <thead><tr><th>Teil</th><th>Code</th><th>Bedeutung</th></tr></thead>
+          <tbody>
+            <tr><td>Start</td><td><code>int i = 0</code></td><td>Zähler beginnt bei 0 (erstes Element)</td></tr>
+            <tr><td>Bedingung</td><td><code>i &lt; kontenListe.size()</code></td><td>Solange i kleiner als die Listenlänge</td></tr>
+            <tr><td>Schritt</td><td><code>i++</code></td><td>Nach jedem Durchlauf: i um 1 erhöhen</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-box merke">
+        <div class="icon">&#128161;</div>
+        <div class="text">
+          <strong>Wichtige ArrayList-Methoden:</strong>
+          <ul style="margin-left:16px; margin-top:5px;">
+            <li><code>kontenListe.size()</code> &nbsp;&rarr;&nbsp; Anzahl der Elemente in der Liste</li>
+            <li><code>kontenListe.get(i)</code> &nbsp;&rarr;&nbsp; Element an Position <code>i</code> (beginnt bei 0!)</li>
+            <li><code>kontenListe.isEmpty()</code> &nbsp;&rarr;&nbsp; <code>true</code>, wenn die Liste kein Element hat</li>
+            <li><code>kontenListe.add(obj)</code> &nbsp;&rarr;&nbsp; Objekt an das Ende anfügen</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Füge die Methode <code>alleKontenAnzeigen</code> in deine Klasse ein.
+          <br/><br/>
+          <strong>Vergleichsaufgabe:</strong>
+          Was ist der Unterschied zwischen der for-each-Schleife (Schritt 5) und der
+          Zähl-for-Schleife (Schritt 6)? Wann würdest du welche benutzen?
+          <br/>
+          <span style="color:#555;">&#x2192;&nbsp;_______________________________________________________________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 7 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">7</div>
+      <div class="step-title">Methode <code>gesamtguthabenBerechnen</code></div>
+    </div>
+    <div class="step-body">
+      <p>
+        Diese Methode berechnet die Summe aller Kontostände in der Bank.
+        Dafür brauchen wir das <strong>Akkumulator-Muster</strong>: eine Variable <code>summe</code>
+        startet bei <code>0</code> und wird in jeder Schleifen-Runde um den nächsten Wert erhöht.
+      </p>
+
+      <pre><span class="kw">public double</span> gesamtguthabenBerechnen() {
+    <span class="ty">double</span> summe = <span class="nm">0</span>;
+
+    <span class="kw">for</span> (<span class="ty">Konto</span> k : kontenListe) {
+        summe = summe + k.getKontostand();
+    }
+
+    <span class="kw">return</span> summe;
+}</pre>
+
+      <div class="info-box merke">
+        <div class="icon">&#128161;</div>
+        <div class="text">
+          <strong>Das Akkumulator-Muster:</strong>
+          <ol style="margin-left:18px; margin-top:5px;">
+            <li>Starte mit einer Ergebnis-Variable auf <code>0</code></li>
+            <li>Gehe alle Elemente durch (Schleife)</li>
+            <li>Addiere bei jedem Schritt den neuen Wert zur Ergebnis-Variable</li>
+            <li>Gib am Ende das Ergebnis zurück</li>
+          </ol>
+          <br/>
+          Dieses Muster begegnet dir überall in der Programmierung: Summen, Mittelwerte, Suchen des Maximum, …
+        </div>
+      </div>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Füge die Methode <code>gesamtguthabenBerechnen</code> in deine Klasse ein.
+          <br/><br/>
+          <strong>Denkaufgabe:</strong>
+          Was gibt die Methode zurück, wenn die Bank noch keine Konten hat?
+          <br/>
+          <span style="color:#555;">&#x2192;&nbsp;______________________________________________________</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 8 ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">8</div>
+      <div class="step-title">Die <code>main</code>-Methode als Programmeinstieg</div>
+    </div>
+    <div class="step-body">
+      <p>
+        Die <code>main</code>-Methode ist der Startpunkt jedes Java-Programms. Sie hat immer
+        dieselbe Signatur und wird von Java automatisch aufgerufen, wenn das Programm startet.
+        Hier wird gezeigt, wie Bank und Konto zusammenarbeiten:
+      </p>
+
+      <div class="neu-box">
+        <div class="neu-label">&#128260; Neues Konzept: static void main</div>
+        <p>
+          <code>public static void main(String[] args)</code> ist die Einstiegsmethode.
+          Das Schlüsselwort <code>static</code> bedeutet, dass diese Methode zur Klasse gehört
+          und aufgerufen werden kann, ohne erst ein Objekt zu erzeugen.
+          <code>String[] args</code> sind optionale Kommandozeilen-Argumente — für uns noch nicht wichtig.
+        </p>
+      </div>
+
+      <pre><span class="kw">public static void</span> main(<span class="ty">String</span>[] args) {
+
+    <span class="cm">// 1. Bank-Objekt erstellen</span>
+    <span class="ty">Bank</span> meineBankBank = <span class="kw">new</span> <span class="ty">Bank</span>(<span class="st">"Musterbank AG"</span>);
+    System.out.println(<span class="st">"Bank gegründet: "</span> + meineBankBank.bankName);
+
+    <span class="cm">// 2. Drei Konten eröffnen</span>
+    <span class="ty">Konto</span> anna  = meineBankBank.kontoEroeffnen(<span class="st">"Anna"</span>,  <span class="nm">1000.0</span>, <span class="nm">500.0</span>);
+    <span class="ty">Konto</span> bernd = meineBankBank.kontoEroeffnen(<span class="st">"Bernd"</span>,  <span class="nm">200.0</span>, <span class="nm">100.0</span>);
+    <span class="ty">Konto</span> clara = meineBankBank.kontoEroeffnen(<span class="st">"Clara"</span>,    <span class="nm">0.0</span>, <span class="nm">250.0</span>);
+
+    <span class="cm">// 3. Alle Konten anzeigen</span>
+    meineBankBank.alleKontenAnzeigen();
+
+    <span class="cm">// 4. Operationen auf einzelnen Konten</span>
+    anna.einzahlen(<span class="nm">500.0</span>);
+    bernd.abheben(<span class="nm">50.0</span>);
+
+    <span class="cm">// 5. Konto suchen</span>
+    <span class="ty">Konto</span> gefunden = meineBankBank.kontoSuchen(<span class="nm">1002</span>);
+    <span class="kw">if</span> (gefunden != <span class="kw">null</span>) {
+        gefunden.kontostandAusgeben();
+    }
+
+    <span class="cm">// 6. Gesamtguthaben ausgeben</span>
+    System.out.println(<span class="st">"Gesamtguthaben: "</span> + meineBankBank.gesamtguthabenBerechnen() + <span class="st">" Euro"</span>);
+}</pre>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Deine Aufgabe:</strong>
+          Füge die <code>main</code>-Methode in deine Klasse ein. Starte das Programm und
+          prüfe, ob die Ausgabe stimmt.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCHRITT 9: Testen ── -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-number">9</div>
+      <div class="step-title">Das Gesamtprogramm testen</div>
+    </div>
+    <div class="step-body">
+      <p>Starte die vollständige <code>main</code>-Methode. Die Ausgabe sollte ungefähr so aussehen:</p>
+
+      <div class="output">
+        Bank gegründet: Musterbank AG<br/>
+        Konto eröffnet für: Anna (Nr. 1001)<br/>
+        Konto eröffnet für: Bernd (Nr. 1002)<br/>
+        Konto eröffnet für: Clara (Nr. 1003)<br/>
+        <br/>
+        === Kontenübersicht: Musterbank AG ===<br/>
+        Der Kontostand Anna beträgt: 1000.0 Euro<br/>
+        Der Kontostand Bernd beträgt: 200.0 Euro<br/>
+        Der Kontostand Clara beträgt: 0.0 Euro<br/>
+        ==============================<br/>
+        <br/>
+        Der Kontostand Bernd beträgt: 150.0 Euro
+      </div>
+
+      <div class="info-box aufgabe">
+        <div class="icon">&#9999;&#65039;</div>
+        <div class="text">
+          <strong>Weitere Testaufgaben:</strong>
+          <ul class="checklist" style="margin-top:8px;">
+            <li>Eröffne ein viertes Konto für <code>"Diana"</code> mit 750 Euro und einem Limit von 200 Euro. Welche Kontonummer bekommt sie?</li>
+            <li>Überweise 300 Euro von Annas Konto auf Claras Konto (<code>ueberweisen</code>-Methode auf dem Konto-Objekt). Zeige danach alle Konten an.</li>
+            <li>Schreibe allen Konten 3% Zinsen gut (<code>zinsenGutschreiben</code>). Gib dann das Gesamtguthaben aus.</li>
+            <li>Suche nach einer Kontonummer, die es nicht gibt (z.&nbsp;B. <code>9999</code>). Was passiert?</li>
+            <li><strong>Bonus:</strong> Was passiert, wenn du bei <code>kontoSuchen</code> die <code>null</code>-Prüfung weglässt und trotzdem eine Methode aufrufst? Teste es und erkläre die Fehlermeldung.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Musterlösung -->
+  <div class="solution">
+    <div class="solution-header">
+      &#128274; Musterlösung &mdash; vollständige Klasse <code style="color:#b2dfdb; font-size:11.5pt;">Bank.java</code>
+      <span style="font-size:9.5pt; font-weight:400; margin-left:auto; color:#b0bec5;">(Erst anschauen, wenn du alle Schritte probiert hast!)</span>
+    </div>
+    <div class="solution-body">
+      <pre><span class="kw">import</span> java.util.ArrayList;
+
+<span class="kw">public class</span> <span class="ty">Bank</span> {
+
+    <span class="ty">String</span> bankName;
+    <span class="ty">ArrayList</span>&lt;<span class="ty">Konto</span>&gt; kontenListe;
+    <span class="ty">int</span> naechsteKontonummer;
+
+    <span class="kw">public</span> <span class="ty">Bank</span>(<span class="ty">String</span> name) {
+        bankName            = name;
+        kontenListe         = <span class="kw">new</span> ArrayList&lt;<span class="ty">Konto</span>&gt;();
+        naechsteKontonummer = <span class="nm">1001</span>;
+    }
+
+    <span class="kw">public</span> <span class="ty">Konto</span> kontoEroeffnen(<span class="ty">String</span> inhaber, <span class="ty">double</span> startBetrag, <span class="ty">double</span> limit) {
+        <span class="ty">Konto</span> neuesKonto = <span class="kw">new</span> <span class="ty">Konto</span>(naechsteKontonummer, inhaber, startBetrag, limit);
+        kontenListe.add(neuesKonto);
+        naechsteKontonummer++;
+        System.out.println(<span class="st">"Konto eröffnet für: "</span> + inhaber
+                + <span class="st">" (Nr. "</span> + neuesKonto.getKontonummer() + <span class="st">")"</span>);
+        <span class="kw">return</span> neuesKonto;
+    }
+
+    <span class="kw">public</span> <span class="ty">Konto</span> kontoSuchen(<span class="ty">int</span> nummer) {
+        <span class="kw">for</span> (<span class="ty">Konto</span> k : kontenListe) {
+            <span class="kw">if</span> (k.getKontonummer() == nummer) {
+                <span class="kw">return</span> k;
+            }
+        }
+        System.out.println(<span class="st">"Kein Konto mit Nummer "</span> + nummer + <span class="st">" gefunden."</span>);
+        <span class="kw">return null</span>;
+    }
+
+    <span class="kw">public void</span> alleKontenAnzeigen() {
+        System.out.println(<span class="st">"\n=== Kontenübersicht: "</span> + bankName + <span class="st">" ==="</span>);
+        <span class="kw">if</span> (kontenListe.isEmpty()) {
+            System.out.println(<span class="st">"Keine Konten vorhanden."</span>);
+        } <span class="kw">else</span> {
+            <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; kontenListe.size(); i++) {
+                kontenListe.get(i).kontostandAusgeben();
+            }
+        }
+        System.out.println(<span class="st">"==============================\n"</span>);
+    }
+
+    <span class="kw">public double</span> gesamtguthabenBerechnen() {
+        <span class="ty">double</span> summe = <span class="nm">0</span>;
+        <span class="kw">for</span> (<span class="ty">Konto</span> k : kontenListe) {
+            summe = summe + k.getKontostand();
+        }
+        <span class="kw">return</span> summe;
+    }
+
+    <span class="kw">public static void</span> main(<span class="ty">String</span>[] args) {
+        <span class="ty">Bank</span> meineBankBank = <span class="kw">new</span> <span class="ty">Bank</span>(<span class="st">"Musterbank AG"</span>);
+        <span class="ty">Konto</span> anna  = meineBankBank.kontoEroeffnen(<span class="st">"Anna"</span>,  <span class="nm">1000.0</span>, <span class="nm">500.0</span>);
+        <span class="ty">Konto</span> bernd = meineBankBank.kontoEroeffnen(<span class="st">"Bernd"</span>,  <span class="nm">200.0</span>, <span class="nm">100.0</span>);
+        <span class="ty">Konto</span> clara = meineBankBank.kontoEroeffnen(<span class="st">"Clara"</span>,    <span class="nm">0.0</span>, <span class="nm">250.0</span>);
+        meineBankBank.alleKontenAnzeigen();
+        anna.einzahlen(<span class="nm">500.0</span>);
+        clara.einzahlen(<span class="nm">300.0</span>);
+        bernd.abheben(<span class="nm">50.0</span>);
+        anna.ueberweisen(<span class="nm">200.0</span>, bernd);
+        anna.zinsenGutschreiben(<span class="nm">2.5</span>);
+        bernd.zinsenGutschreiben(<span class="nm">2.5</span>);
+        clara.zinsenGutschreiben(<span class="nm">2.5</span>);
+        <span class="ty">Konto</span> gefunden = meineBankBank.kontoSuchen(<span class="nm">1002</span>);
+        <span class="kw">if</span> (gefunden != <span class="kw">null</span>) {
+            System.out.println(<span class="st">"Gefunden: "</span> + gefunden.getInhaber());
+            gefunden.kontostandAusgeben();
+        }
+        meineBankBank.alleKontenAnzeigen();
+        System.out.println(<span class="st">"Gesamtguthaben: "</span> + meineBankBank.gesamtguthabenBerechnen() + <span class="st">" Euro"</span>);
+    }
+}</pre>
+    </div>
+  </div>
+
+  <footer>
+    <span>Informatik &middot; Klasse 9 &middot; Arbeitsblatt 2 &middot; Bank.java</span>
+    <span>&#169; Arbeitsblatt zur unterrichtlichen Verwendung</span>
+  </footer>
+
+</div>
+</body>
+</html>
