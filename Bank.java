@@ -16,63 +16,8 @@ public class Bank {
 
     /** Name der Bank */
     String bankName;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     
-
-    /**
+     /**
      * Liste aller verwalteten Konten.
      * ArrayList kann dynamisch wachsen – anders als ein normales Array
      * muss die Größe nicht vorher festgelegt werden.
